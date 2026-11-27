@@ -55,7 +55,15 @@ class ResumeParsingServiceTests(TemporaryMediaTestCase):
         self.assertIn("python", found)
 
     def test_unsupported_extension_marks_resume_as_failed(self):
-        resume = create_txt_resume(self.candidate, filename="unsupported.pdf")
+        resume = create_txt_resume(self.candidate, filename="unsupported.exe")
+        with self.assertRaises(ValidationError):
+            parse_resume(resume)
+        resume.refresh_from_db()
+        self.assertEqual(resume.status, Resume.STATUS_FAILED)
+        self.assertTrue(resume.error_message)
+
+    def test_malformed_pdf_marks_resume_as_failed(self):
+        resume = create_txt_resume(self.candidate, filename="malformed.pdf")
         with self.assertRaises(ValidationError):
             parse_resume(resume)
         resume.refresh_from_db()

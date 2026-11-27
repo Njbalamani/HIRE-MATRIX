@@ -51,24 +51,28 @@ def extract_text(resume):
     if suffix == ".pdf":
         try:
             from pypdf import PdfReader
+            from io import BytesIO
+
+            reader = PdfReader(BytesIO(raw))
+            return normalize_text("\n".join(page.extract_text() or "" for page in reader.pages))
         except ImportError as exc:
             raise ValidationError("PDF parsing requires the pypdf package.") from exc
-        from io import BytesIO
-
-        reader = PdfReader(BytesIO(raw))
-        return normalize_text("\n".join(page.extract_text() or "" for page in reader.pages))
+        except Exception as exc:
+            raise ValidationError("Invalid or unreadable PDF resume.") from exc
     try:
         from docx import Document
+        from io import BytesIO
+
+        document = Document(BytesIO(raw))
+        parts = [paragraph.text for paragraph in document.paragraphs]
+        for table in document.tables:
+            for row in table.rows:
+                parts.append(" | ".join(cell.text for cell in row.cells))
+        return normalize_text("\n".join(parts))
     except ImportError as exc:
         raise ValidationError("DOCX parsing requires the python-docx package.") from exc
-    from io import BytesIO
-
-    document = Document(BytesIO(raw))
-    parts = [paragraph.text for paragraph in document.paragraphs]
-    for table in document.tables:
-        for row in table.rows:
-            parts.append(" | ".join(cell.text for cell in row.cells))
-    return normalize_text("\n".join(parts))
+    except Exception as exc:
+        raise ValidationError("Invalid or unreadable DOCX resume.") from exc
 
 
 def get_known_skills():
