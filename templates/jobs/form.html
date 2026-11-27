@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load hirematrix_tags %}
+{% block title %}{{ title }} · {{ platform_name }}{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <span class="eyebrow">Job posting</span>
+    <h1>{{ title }}</h1>
+    <p>Define the role, requirements, and weighted skills used for explainable assessments.</p>
+  </div>
+  {% if job %}<a class="btn btn-outline" href="{% url 'jobs:detail' job.slug %}">Back to posting</a>{% endif %}
+</section>
+<div class="card">
+  <div class="card-header"><h2>Posting details</h2></div>
+  <div class="card-body">
+    {% if form.non_field_errors %}
+      <ul class="errorlist">{% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul>
+    {% endif %}
+    <form method="post" action="{% if job %}{% url 'jobs:edit' job.slug %}{% else %}{% url 'jobs:create' %}{% endif %}" class="form-grid">
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="{% if field.name == 'description' or field.name == 'responsibilities' or field.name == 'skills' or field.name == 'new_skills' %}full{% endif %}">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+          {% if field.errors %}<ul class="errorlist">{% for error in field.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+      {% endfor %}
+      <div class="full btn-row"><button class="btn btn-gold" type="submit">Save posting</button><a class="btn" href="{% url 'jobs:list' %}">Cancel</a></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load hirematrix_tags %}
+{% block title %}Apply · {{ job.title }} · {{ platform_name }}{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <span class="eyebrow">Application</span>
+    <h1>Apply for {{ job.title }}</h1>
+    <p>{{ job.company.name }} · {{ job.location|default:"Location not specified" }}</p>
+  </div>
+  <a class="btn btn-outline" href="{% url 'jobs:detail' job.slug %}">View posting</a>
+</section>
+<div class="grid grid-2 dashboard-main">
+  <div class="card">
+    <div class="card-header"><h2>Your application</h2></div>
+    <div class="card-body">
+      {% if form.non_field_errors %}
+        <ul class="errorlist">{% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul>
+      {% endif %}
+      <form method="post" action="{% url 'applications:apply' job.slug %}" enctype="multipart/form-data" class="form-grid">
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="full">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+            {% if field.errors %}<ul class="errorlist">{% for error in field.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+          </div>
+        {% endfor %}
+        {% if not form.resume.field.queryset %}
+          <div class="full empty-state">No resumes are available. <a href="{% url 'resumes:upload' %}">Upload a resume</a> before applying.</div>
+        {% endif %}
+        <div class="full"><button class="btn btn-gold" type="submit">Submit application</button></div>
+      </form>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h2>Match preview</h2><span class="pill pill-gold">{{ match_preview.score|percent }}%</span></div>
+    <div class="card-body">
+      <div class="notice">This preview uses your profile and primary resume. It is explanatory guidance, not a hiring decision.</div>
+      <div class="progress"><span style="width: {{ match_preview.score|percent }}%"></span></div>
+      <h3 style="margin-top: 20px;">Evidenced skills</h3>
+      <div class="tag-list">{% for skill in match_preview.matched_skills %}<span class="tag">{{ skill.skill }}</span>{% empty %}<span class="muted">No posted skills were matched from your supplied data.</span>{% endfor %}</div>
+      <h3 style="margin-top: 18px;">Skills to discuss</h3>
+      <div class="tag-list">{% for skill in match_preview.missing_skills %}<span class="tag missing">{{ skill.skill }}</span>{% empty %}<span class="muted">No missing posted skills were detected.</span>{% endfor %}</div>
+      <h3 style="margin-top: 18px;">How this was calculated</h3>
+      <ul class="explanation-list">{% for line in match_preview.explanation %}<li>{{ line }}</li>{% empty %}<li>No explanation is available.</li>{% endfor %}</ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

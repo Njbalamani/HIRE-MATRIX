@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% load hirematrix_tags %}
+{% block title %}Recruitment pipeline · {{ platform_name }}{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <span class="eyebrow">Recruiter workspace</span>
+    <h1>Recruitment pipeline</h1>
+    <p>Applications in your scope, with filters for status and candidate or role.</p>
+  </div>
+  <div class="btn-row">
+    <a class="btn btn-outline" href="{% url 'interviews:list' %}">Interviews</a>
+    <a class="btn btn-gold" href="{% url 'analytics:dashboard' %}">Analytics</a>
+  </div>
+</section>
+<div class="card">
+  <div class="card-header"><h2>Filter applications</h2></div>
+  <div class="card-body">
+    <form method="get" action="{% url 'applications:recruiter_list' %}" class="form-grid">
+      <div>
+        <label for="status">Status</label>
+        <select name="status" id="status">
+          <option value="">All statuses</option>
+          {% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="q">Search</label>
+        <input type="search" name="q" id="q" value="{{ query }}" placeholder="Candidate username or job title">
+      </div>
+      <div class="full btn-row"><button class="btn btn-gold" type="submit">Apply filters</button><a class="btn" href="{% url 'applications:recruiter_list' %}">Clear</a></div>
+    </form>
+  </div>
+</div>
+<div class="card" style="margin-top: 18px;">
+  <div class="card-header"><h2>Applications</h2></div>
+  <div class="card-body table-wrap">
+    {% if applications %}
+      <table>
+        <thead><tr><th>Candidate</th><th>Role</th><th>Status</th><th>Applied</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for application in applications %}
+            <tr>
+              <td><a href="{% url 'applications:detail' application.pk %}">{{ application.candidate.display_name }}</a></td>
+              <td>{{ application.job.title }}</td>
+              <td><span class="pill status-{{ application.status }}">{{ application.get_status_display }}</span></td>
+              <td>{{ application.created_at|short_date }}</td>
+              <td>
+                <div class="btn-row">
+                  <a class="btn btn-sm" href="{% url 'applications:detail' application.pk %}">Review</a>
+                  {% if application.assessments.all %}<a class="btn btn-sm btn-outline" href="{% url 'applications:match_detail' application.pk %}">Match</a>{% endif %}
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="empty-state">No applications match the current filters.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

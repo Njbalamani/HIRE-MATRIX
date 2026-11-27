@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load hirematrix_tags %}
+{% block title %}{{ resume.title }} · {{ platform_name }}{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <span class="eyebrow">Resume review</span>
+    <h1>{{ resume.title }}</h1>
+    <p>{{ resume.original_name }} · Uploaded {{ resume.created_at|short_date }}</p>
+  </div>
+  <div class="btn-row">
+    <a class="btn btn-outline" href="{% url 'resumes:list' %}">Back to resumes</a>
+    {% if user == resume.candidate and extraction %}<a class="btn btn-gold" href="{% url 'resumes:correct' resume.pk %}">Correct extraction</a>{% endif %}
+  </div>
+</section>
+<div class="grid grid-2 dashboard-main">
+  <div class="card">
+    <div class="card-header"><h2>Document status</h2><span class="pill status-{{ resume.status }}">{{ resume.get_status_display }}</span></div>
+    <div class="card-body">
+      <div class="detail-list">
+        <div class="detail-row"><span>Uploaded</span><span>{{ resume.created_at }}</span></div>
+        <div class="detail-row"><span>Parsed</span><span>{{ resume.parsed_at|short_date }}</span></div>
+        <div class="detail-row"><span>Primary resume</span><span>{% if resume.is_primary %}Yes{% else %}No{% endif %}</span></div>
+        <div class="detail-row"><span>File type</span><span>{{ resume.content_type|default:"Not recorded" }}</span></div>
+        <div class="detail-row"><span>Size</span><span>{{ resume.size_bytes }} bytes</span></div>
+      </div>
+      {% if resume.error_message %}<div class="notice" style="margin-top: 16px;">{{ resume.error_message }}</div>{% endif %}
+      {% if resume.file %}<a class="btn btn-outline" style="margin-top: 18px;" href="{% url 'core:protected_media' resume.file.name %}">Download original</a>{% endif %}
+      {% if resume.raw_text %}<details style="margin-top: 18px;"><summary class="muted">View extracted text</summary><p style="margin-top: 12px; white-space: pre-wrap;">{{ resume.raw_text }}</p></details>{% endif %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h2>Parsed details</h2>{% if extraction and extraction.manually_corrected %}<span class="pill pill-success">Corrected</span>{% endif %}</div>
+    <div class="card-body">
+      {% if extraction %}
+        <div class="detail-list">
+          <div class="detail-row"><span>Confidence</span><span>{{ extraction.confidence|percent }}%</span></div>
+          <div class="detail-row"><span>Experience years</span><span>{{ extraction.experience_years }}</span></div>
+          <div class="detail-row"><span>Corrected at</span><span>{{ extraction.corrected_at|short_date }}</span></div>
+        </div>
+        {% if extraction.summary %}<h3 style="margin-top: 20px;">Summary</h3><p class="muted">{{ extraction.summary }}</p>{% endif %}
+        <h3 style="margin-top: 16px;">Skills</h3>
+        <div class="tag-list">{% for skill in extraction.skills %}<span class="tag">{{ skill }}</span>{% empty %}<span class="muted">No skills extracted.</span>{% endfor %}</div>
+        <h3 style="margin-top: 20px;">Education</h3>
+        <div class="tag-list">{% for item in extraction.education %}<span class="tag">{% if item.degree %}{{ item.degree }}{% elif item.detail %}{{ item.detail }}{% else %}{{ item }}{% endif %}</span>{% empty %}<span class="muted">No education extracted.</span>{% endfor %}</div>
+        <h3 style="margin-top: 20px;">Experience</h3>
+        <div class="tag-list">{% for item in extraction.experience %}<span class="tag">{% if item.role %}{{ item.role }}{% elif item.detail %}{{ item.detail }}{% else %}{{ item }}{% endif %}</span>{% empty %}<span class="muted">No experience extracted.</span>{% endfor %}</div>
+        <h3 style="margin-top: 20px;">Certifications</h3>
+        <div class="tag-list">{% for item in extraction.certifications %}<span class="tag">{% if item.detail %}{{ item.detail }}{% else %}{{ item }}{% endif %}</span>{% empty %}<span class="muted">No certifications extracted.</span>{% endfor %}</div>
+      {% else %}
+        <div class="empty-state">No parsed extraction is available for this resume.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

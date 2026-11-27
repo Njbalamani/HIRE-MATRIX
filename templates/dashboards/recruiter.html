@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% load hirematrix_tags %}
+{% block title %}Recruiter dashboard · {{ platform_name }}{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <span class="eyebrow">Recruiter workspace</span>
+    <h1>Welcome, {{ user.display_name }}</h1>
+    <p>Your hiring pipeline, active roles, and scheduled conversations.</p>
+  </div>
+  <div class="btn-row">
+    <a class="btn btn-outline" href="{% url 'applications:recruiter_list' %}">Open pipeline</a>
+    <a class="btn btn-gold" href="{% url 'jobs:create' %}">Post a role</a>
+  </div>
+</section>
+<div class="grid grid-4 dashboard-grid">
+  <div class="card metric-card"><span class="metric-label">Active jobs</span><strong class="metric-value">{{ metrics.active_jobs }}</strong><span class="metric-note">{{ metrics.total_jobs }} total postings</span></div>
+  <div class="card metric-card"><span class="metric-label">Applications</span><strong class="metric-value">{{ metrics.total_applications }}</strong><span class="metric-note">{{ metrics.shortlisted }} shortlisted</span></div>
+  <div class="card metric-card"><span class="metric-label">Interviews scheduled</span><strong class="metric-value">{{ metrics.interviews_scheduled }}</strong><span class="metric-note">Confirmed rounds</span></div>
+  <div class="card metric-card"><span class="metric-label">Positions filled</span><strong class="metric-value">{{ metrics.positions_filled }}</strong><span class="metric-note">{{ metrics.time_to_hire_days|floatformat:1 }} days average</span></div>
+</div>
+<div class="grid grid-2 dashboard-main">
+  <div class="card">
+    <div class="card-header"><h2>Recent applications</h2><a href="{% url 'applications:recruiter_list' %}">View pipeline</a></div>
+    <div class="card-body table-wrap">
+      {% if recent_applications %}
+        <table>
+          <thead><tr><th>Candidate</th><th>Role</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for application in recent_applications %}
+              <tr>
+                <td><a href="{% url 'applications:detail' application.pk %}">{{ application.candidate.display_name }}</a></td>
+                <td>{{ application.job.title }}</td>
+                <td><span class="pill status-{{ application.status }}">{{ application.get_status_display }}</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <div class="empty-state">No applications in your scope yet.</div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h2>Upcoming interviews</h2><a href="{% url 'interviews:list' %}">All interviews</a></div>
+    <div class="card-body">
+      {% if upcoming_interviews %}
+        <div class="detail-list">
+          {% for interview in upcoming_interviews %}
+            <div class="detail-row">
+              <div><strong>{{ interview.application.candidate.display_name }}</strong><br><small>{{ interview.application.job.title }}</small></div>
+              <div><span>{{ interview.scheduled_at }}</span><br><a href="{% url 'interviews:detail' interview.pk %}">Details</a></div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">No interviews are currently scheduled.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+<div class="section">
+  <div class="section-head">
+    <div>
+      <span class="section-kicker">Signals</span>
+      <h2>Application trend and funnel</h2>
+      <p>Charts are generated from applications in your scope.</p>
+    </div>
+    <a class="btn btn-outline" href="{% url 'analytics:dashboard' %}">Full analytics</a>
+  </div>
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="card-header"><h3>Applications over time</h3></div>
+      <div class="card-body chart-box">
+        <canvas data-chart="line" data-label="Applications" data-labels='[{% for point in trend %}"{{ point.date|escapejs }}"{% if not forloop.last %},{% endif %}{% endfor %}]' data-values='[{% for point in trend %}{{ point.count }}{% if not forloop.last %},{% endif %}{% endfor %}]'></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>Recruitment funnel</h3></div>
+      <div class="card-body chart-box">
+        <canvas data-chart="bar" data-label="Candidates" data-labels='[{% for stage in funnel %}"{{ stage.stage|escapejs }}"{% if not forloop.last %},{% endif %}{% endfor %}]' data-values='[{% for stage in funnel %}{{ stage.count }}{% if not forloop.last %},{% endif %}{% endfor %}]'></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="section">
+  <div class="section-head"><div><span class="section-kicker">Active roles</span><h2>Currently published</h2></div></div>
+  {% if active_jobs_list %}
+    <div class="grid grid-3">
+      {% for job in active_jobs_list %}
+        <div class="card job-card">
+          <div class="card-header"><h3><a href="{% url 'jobs:detail' job.slug %}">{{ job.title }}</a></h3><span class="pill pill-success">Published</span></div>
+          <div class="card-body"><p class="muted">{{ job.company.name }} · {{ job.location|default:"Location not specified" }}</p></div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">No published roles are assigned to you.</div>
+  {% endif %}
+</div>
+{% endblock %}

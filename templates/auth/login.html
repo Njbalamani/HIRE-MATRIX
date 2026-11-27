@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load hirematrix_tags %}
+{% block title %}Sign in · {{ platform_name }}{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <span class="eyebrow">Welcome back</span>
+    <h1>Sign in to HireMatrix</h1>
+    <p>Access your candidate, recruiter, or administrator workspace.</p>
+  </div>
+</section>
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-header"><h2>Your credentials</h2></div>
+    <div class="card-body">
+      {% if form.non_field_errors %}
+        <ul class="errorlist">{% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul>
+      {% endif %}
+      <form method="post" action="{% url 'accounts:login' %}" class="form-grid">
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        {% for field in form %}
+          <div class="full">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+            {% if field.errors %}
+              <ul class="errorlist">{% for error in field.errors %}<li>{{ error }}</li>{% endfor %}</ul>
+            {% endif %}
+          </div>
+        {% endfor %}
+        <div class="full"><button class="btn btn-gold btn-block" type="submit">Sign in</button></div>
+      </form>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h2>New to HireMatrix?</h2></div>
+    <div class="card-body">
+      <p class="muted">Register as a candidate to manage resumes and applications, or as a recruiter to publish roles and review pipelines.</p>
+      <div class="btn-row">
+        <a class="btn btn-outline" href="{% url 'accounts:register' %}">Create account</a>
+        <a class="btn" href="{% url 'jobs:list' %}">Browse jobs</a>
+      </div>
+      <div class="notice" style="margin-top: 22px;">Match scores are explainable signals for review. They never replace a human hiring decision.</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

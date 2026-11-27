@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load hirematrix_tags %}
+{% block title %}Schedule interview · {{ platform_name }}{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <span class="eyebrow">Interview coordination</span>
+    <h1>Schedule an interview</h1>
+    <p>Select an application, round, time, and interviewer. Notifications are created automatically.</p>
+  </div>
+  <a class="btn btn-outline" href="{% url 'interviews:list' %}">Back to interviews</a>
+</section>
+<div class="grid grid-2 dashboard-main">
+  <div class="card">
+    <div class="card-header"><h2>Interview details</h2></div>
+    <div class="card-body">
+      {% if form.non_field_errors %}
+        <ul class="errorlist">{% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul>
+      {% endif %}
+      <form method="post" action="{% url 'interviews:schedule' %}" class="form-grid">
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="{% if field.name == 'notes' %}full{% elif field.name == 'location' %}full{% elif field.name == 'meeting_link' %}full{% endif %}">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+            {% if field.errors %}<ul class="errorlist">{% for error in field.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+          </div>
+        {% endfor %}
+        <div class="full"><button class="btn btn-gold" type="submit">Schedule interview</button></div>
+      </form>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h2>Before you schedule</h2></div>
+    <div class="card-body">
+      <div class="explanation-list">
+        <p class="muted">Only applications in your scope appear in the selection list.</p>
+        <p class="muted">Scheduling moves the application status to interview.</p>
+        <p class="muted">The candidate and selected interviewer receive a notification.</p>
+      </div>
+      <a class="btn btn-outline" href="{% url 'applications:recruiter_list' %}">Review pipeline</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

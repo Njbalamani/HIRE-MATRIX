@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load hirematrix_tags %}
+{% block title %}Add skill · {{ platform_name }}{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <span class="eyebrow">Candidate workspace</span>
+    <h1>Add a skill</h1>
+    <p>Record a skill manually when it is not present in a parsed resume.</p>
+  </div>
+  <a class="btn btn-outline" href="{% url 'resumes:list' %}">Back to resumes</a>
+</section>
+<div class="card" style="max-width: 720px;">
+  <div class="card-header"><h2>Skill details</h2></div>
+  <div class="card-body">
+    {% if form.non_field_errors %}
+      <ul class="errorlist">{% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul>
+    {% endif %}
+    <form method="post" action="{% url 'resumes:skill_add' %}" class="form-grid">
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="full">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+          {% if field.errors %}<ul class="errorlist">{% for error in field.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+      {% endfor %}
+      <div class="full btn-row"><button class="btn btn-gold" type="submit">Add skill</button><a class="btn" href="{% url 'resumes:list' %}">Cancel</a></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

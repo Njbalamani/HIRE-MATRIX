@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load hirematrix_tags %}
+{% block title %}Privacy &amp; data controls · {{ platform_name }}{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <span class="eyebrow">Candidate controls</span>
+    <h1>Privacy &amp; data controls</h1>
+    <p>Review how much candidate data is stored and request removal when needed.</p>
+  </div>
+</section>
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-header"><h2>Your data</h2></div>
+    <div class="card-body">
+      <div class="detail-list">
+        <div class="detail-row"><span>Resumes</span><span>{{ resume_count }}</span></div>
+        <div class="detail-row"><span>Applications</span><span>{{ application_count }}</span></div>
+        <div class="detail-row"><span>Processing consent</span><span>{% if profile and profile.data_processing_consent %}Recorded{% else %}Not recorded{% endif %}</span></div>
+        <div class="detail-row"><span>Deletion request</span><span>{% if profile and profile.data_deletion_requested %}Pending{% else %}None{% endif %}</span></div>
+      </div>
+      <div class="notice" style="margin-top: 20px;">Deleting candidate data removes resumes, applications, assessments, interview feedback references, and notifications, then deactivates the account. This cannot be undone.</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h2>Request or cancel deletion</h2></div>
+    <div class="card-body">
+      {% if profile and profile.data_deletion_requested %}
+        <form method="post" action="{% url 'core:privacy' %}" class="btn-row">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="cancel_deletion">
+          <button class="btn btn-outline" type="submit">Cancel deletion request</button>
+        </form>
+      {% elif profile %}
+        <form method="post" action="{% url 'core:privacy' %}" class="btn-row">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="request_deletion">
+          <button class="btn" type="submit">Request deletion</button>
+        </form>
+      {% else %}
+        <div class="empty-state">No candidate profile is available for this account.</div>
+      {% endif %}
+      {% if profile %}
+        <form method="post" action="{% url 'core:privacy' %}" class="btn-row" style="margin-top: 18px;" onsubmit="return confirm('Permanently remove your candidate data and deactivate this account?');">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="delete_now">
+          <button class="btn btn-danger" type="submit">Delete candidate data now</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

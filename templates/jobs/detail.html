@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load hirematrix_tags %}
+{% block title %}{{ job.title }} · {{ platform_name }}{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <span class="eyebrow">{{ job.company.name }}</span>
+    <h1>{{ job.title }}</h1>
+    <p>{{ job.location|default:"Location not specified" }} · {{ job.get_employment_type_display }} · {{ job.get_work_mode_display }}</p>
+  </div>
+  <span class="pill status-{{ job.status }}">{{ job.get_status_display }}</span>
+</section>
+<div class="grid grid-2 dashboard-main">
+  <div class="card">
+    <div class="card-header"><h2>About the role</h2></div>
+    <div class="card-body">
+      <p>{{ job.description|linebreaksbr }}</p>
+      {% if job.responsibilities %}<h3 style="margin-top: 24px;">Responsibilities</h3><p>{{ job.responsibilities|linebreaksbr }}</p>{% endif %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h2>Requirements &amp; details</h2></div>
+    <div class="card-body">
+      <div class="detail-list">
+        <div class="detail-row"><span>Seniority</span><span>{{ job.seniority|default:"Not specified" }}</span></div>
+        <div class="detail-row"><span>Experience</span><span>{{ job.experience_min_years }}–{% if job.experience_max_years %}{{ job.experience_max_years }}{% else %}any{% endif %} years</span></div>
+        <div class="detail-row"><span>Salary range</span><span>{% if job.salary_min or job.salary_max %}{{ job.salary_min|default:"—" }} – {{ job.salary_max|default:"—" }}{% else %}Not published{% endif %}</span></div>
+        <div class="detail-row"><span>Posted</span><span>{{ job.published_at|short_date }}</span></div>
+        <div class="detail-row"><span>Closes</span><span>{{ job.closes_at|short_date }}</span></div>
+      </div>
+      <h3 style="margin-top: 22px;">Posted skills</h3>
+      <div class="tag-list">
+        {% for requirement in job.requirements.all %}<span class="tag">{{ requirement.skill.name }} · {{ requirement.get_importance_display }}</span>{% empty %}<span class="muted">No specific skills were posted for this role.</span>{% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+<div class="card" style="margin-top: 18px;">
+  <div class="card-header"><h2>Next steps</h2></div>
+  <div class="card-body">
+    {% if user.is_authenticated and user.role == user.ROLE_CANDIDATE %}
+      {% if applied %}
+        <div class="notice">You have already applied for this role. <a href="{% url 'applications:candidate_list' %}">View your applications</a>.</div>
+      {% elif job.is_open %}
+        <a class="btn btn-gold" href="{% url 'applications:apply' job.slug %}">Apply with match review</a>
+      {% else %}
+        <div class="notice">This posting is not currently accepting applications.</div>
+      {% endif %}
+    {% elif not user.is_authenticated %}
+      <div class="btn-row"><a class="btn btn-gold" href="{% url 'accounts:register' %}">Create account to apply</a><a class="btn" href="{% url 'accounts:login' %}">Sign in</a></div>
+    {% else %}
+      <p class="muted">This role is visible to your account. Switch to a candidate account to apply.</p>
+    {% endif %}
+    {% if user.is_superuser or user.role == user.ROLE_ADMIN or user == job.recruiter or user.recruiter_profile.company == job.company %}
+      <div class="btn-row" style="margin-top: 20px;">
+        <a class="btn btn-outline" href="{% url 'jobs:edit' job.slug %}">Edit posting</a>
+        <form method="post" action="{% url 'jobs:status' job.slug job.STATUS_PUBLISHED %}" class="inline-form">{% csrf_token %}<button class="btn btn-sm" type="submit">Publish</button></form>
+        <form method="post" action="{% url 'jobs:status' job.slug job.STATUS_DRAFT %}" class="inline-form">{% csrf_token %}<button class="btn btn-sm" type="submit">Draft</button></form>
+        <form method="post" action="{% url 'jobs:status' job.slug job.STATUS_CLOSED %}" class="inline-form">{% csrf_token %}<button class="btn btn-sm btn-danger" type="submit">Close</button></form>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

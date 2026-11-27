@@ -1,0 +1,32 @@
+SAMPLE JOB DESCRIPTION - FICTIONAL DATA ONLY
+
+Title: Data Analyst
+Company: Example Company (fictional)
+Location: Example City
+Employment type: Full-time
+Work mode: Hybrid
+Seniority: Mid-level
+Experience: 2+ years
+
+DESCRIPTION
+Example Company is seeking a data analyst to produce trustworthy reports and explain findings to non-technical teams.
+
+RESPONSIBILITIES
+- Analyze datasets with Python, pandas, and SQL.
+- Build dashboards with Power BI or Tableau.
+- Document data definitions and validate report outputs.
+- Support lightweight machine learning experiments with scikit-learn.
+
+REQUIREMENTS
+- Required: Python
+- Required: SQL
+- Required: pandas
+- Required: data analysis
+- Required: data visualization
+- Preferred: Power BI
+- Preferred: Tableau
+- Preferred: Excel
+- Bonus: scikit-learn
+- Bonus: machine learning
+
+A bachelor degree in a quantitative field is expected.

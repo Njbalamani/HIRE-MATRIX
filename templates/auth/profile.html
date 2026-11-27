@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load hirematrix_tags %}
+{% block title %}Profile · {{ platform_name }}{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <span class="eyebrow">Account</span>
+    <h1>Your profile</h1>
+    <p>Keep your details current so job matching uses accurate information.</p>
+  </div>
+  <a class="btn btn-outline" href="{% url 'core:privacy' %}">Privacy &amp; data controls</a>
+</section>
+<form method="post" action="{% url 'accounts:profile' %}" class="form-grid">
+  {% csrf_token %}
+  <div class="card">
+    <div class="card-header"><h2>Account details</h2></div>
+    <div class="card-body">
+      {% if profile_form.non_field_errors %}
+        <ul class="errorlist">{% for error in profile_form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul>
+      {% endif %}
+      {% for field in profile_form %}
+        <div>
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+          {% if field.errors %}
+            <ul class="errorlist">{% for error in field.errors %}<li>{{ error }}</li>{% endfor %}</ul>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h2>{% if user.role == user.ROLE_CANDIDATE %}Candidate preferences{% else %}Recruiter preferences{% endif %}</h2></div>
+    <div class="card-body">
+      {% if detail_form.non_field_errors %}
+        <ul class="errorlist">{% for error in detail_form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul>
+      {% endif %}
+      {% for field in detail_form %}
+        <div>
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+          {% if field.errors %}
+            <ul class="errorlist">{% for error in field.errors %}<li>{{ error }}</li>{% endfor %}</ul>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="full btn-row">
+    <button class="btn btn-gold" type="submit">Save profile</button>
+    <a class="btn" href="{% url 'core:dashboard' %}">Back to dashboard</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,30 @@
+SAMPLE RESUME - FICTIONAL DATA ONLY
+
+Candidate: Sample Applicant B
+Location: Example Town
+Email: applicant.b@example.invalid
+Headline: Data Analyst
+
+SUMMARY
+Data analyst with 4 years of experience turning structured data into reports, dashboards, and clear recommendations.
+
+SKILLS
+Python, SQL, PostgreSQL, pandas, numpy, scikit-learn, data analysis, data visualization, Power BI, Tableau, Excel, machine learning, statistics, communication
+
+EXPERIENCE
+Data Analyst, Example Analytics (fictional)
+2022 - Present
+- Analyzed business data with Python, pandas, and SQL.
+- Built Power BI and Tableau dashboards for non-technical stakeholders.
+- Applied scikit-learn models for classification experiments and documented limitations.
+
+Junior Analyst, Sample Reports (fictional)
+2020 - 2022
+- Used Excel and SQL to prepare weekly reporting packs.
+- Presented findings with clear charts and written summaries.
+
+EDUCATION
+B.Sc, Statistics, Example University (fictional), 2020
+
+CERTIFICATIONS
+Sample data analytics certificate

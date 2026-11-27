@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load hirematrix_tags %}
+{% block title %}Notifications · {{ platform_name }}{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <span class="eyebrow">Inbox</span>
+    <h1>Notifications</h1>
+    <p>Updates about applications, interviews, and account activity.</p>
+  </div>
+</section>
+<div class="card">
+  <div class="card-header"><h2>All notifications</h2><span class="pill">{{ unread_notifications }} unread</span></div>
+  <div class="card-body">
+    {% if notifications %}
+      <div class="detail-list">
+        {% for notification in notifications %}
+          <div class="detail-row">
+            <div>
+              <strong>{{ notification.title }}</strong>
+              {% if not notification.is_read %}<span class="pill pill-gold">New</span>{% endif %}
+              <p class="muted" style="margin: 4px 0 0;">{{ notification.body|default:"No additional details." }}</p>
+              <small>{{ notification.created_at }} · {{ notification.kind }}</small>
+            </div>
+            <div class="btn-row">
+              {% if notification.url %}<a class="btn btn-sm" href="{{ notification.url }}">Open</a>{% endif %}
+              {% if not notification.is_read %}
+                <form method="post" action="{% url 'core:notification_read' notification.pk %}" class="inline-form">
+                  {% csrf_token %}
+                  <button class="btn btn-sm btn-outline" type="submit">Mark read</button>
+                </form>
+              {% else %}
+                <span class="pill pill-success">Read</span>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">No notifications yet. Activity from your hiring workflow will appear here.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

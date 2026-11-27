@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load hirematrix_tags %}
+{% block title %}Create account · {{ platform_name }}{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <span class="eyebrow">Get started</span>
+    <h1>Create your account</h1>
+    <p>Choose the workspace that matches how you use HireMatrix.</p>
+  </div>
+</section>
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-header"><h2>Account details</h2></div>
+    <div class="card-body">
+      {% if form.non_field_errors %}
+        <ul class="errorlist">{% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul>
+      {% endif %}
+      <form method="post" action="{% url 'accounts:register' %}" class="form-grid">
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="full">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+            {% if field.errors %}
+              <ul class="errorlist">{% for error in field.errors %}<li>{{ error }}</li>{% endfor %}</ul>
+            {% endif %}
+          </div>
+        {% endfor %}
+        <div class="full"><button class="btn btn-gold btn-block" type="submit">Create account</button></div>
+      </form>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h2>How roles work</h2></div>
+    <div class="card-body">
+      <div class="detail-list">
+        <div class="detail-row"><span>Candidate</span><span>Upload resumes, apply, review match explanations</span></div>
+        <div class="detail-row"><span>Recruiter</span><span>Publish jobs, manage pipeline, schedule interviews</span></div>
+        <div class="detail-row"><span>Company name</span><span>Required for recruiter accounts</span></div>
+      </div>
+      <div class="notice" style="margin-top: 20px;">Recruiters must provide a company name so published roles have an owner.</div>
+      <p class="muted" style="margin-top: 18px;">Already registered? <a href="{% url 'accounts:login' %}">Sign in</a>.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% load hirematrix_tags %}
+{% block title %}Candidate dashboard · {{ platform_name }}{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <span class="eyebrow">Candidate workspace</span>
+    <h1>Welcome, {{ user.display_name }}</h1>
+    <p>Track your applications, interviews, and recommended roles.</p>
+  </div>
+  <div class="btn-row">
+    <a class="btn btn-outline" href="{% url 'resumes:list' %}">My resumes</a>
+    <a class="btn btn-gold" href="{% url 'applications:recommendations' %}">View matches</a>
+  </div>
+</section>
+<div class="grid grid-4 dashboard-grid">
+  <div class="card metric-card"><span class="metric-label">Applications</span><strong class="metric-value">{{ application_count }}</strong><span class="metric-note">Submitted roles</span></div>
+  <div class="card metric-card"><span class="metric-label">Interviews</span><strong class="metric-value">{{ interview_count }}</strong><span class="metric-note">All scheduled rounds</span></div>
+  <div class="card metric-card"><span class="metric-label">Average match</span><strong class="metric-value">{{ average_match|percent }}%</strong><span class="metric-note">Across latest assessments</span></div>
+  <div class="card metric-card"><span class="metric-label">Resumes</span><strong class="metric-value">{{ resume_count }}</strong><span class="metric-note">Available for applications</span></div>
+</div>
+<div class="grid grid-2 dashboard-main">
+  <div class="card">
+    <div class="card-header"><h2>Recent applications</h2><a href="{% url 'applications:candidate_list' %}">View all</a></div>
+    <div class="card-body table-wrap">
+      {% if applications %}
+        <table>
+          <thead><tr><th>Role</th><th>Status</th><th>Applied</th></tr></thead>
+          <tbody>
+            {% for application in applications %}
+              <tr>
+                <td><a href="{% url 'applications:detail' application.pk %}">{{ application.job.title }}</a><br><small>{{ application.job.company.name }}</small></td>
+                <td><span class="pill status-{{ application.status }}">{{ application.get_status_display }}</span></td>
+                <td>{{ application.created_at|short_date }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <div class="empty-state">No applications yet. <a href="{% url 'jobs:list' %}">Browse open roles</a> to get started.</div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h2>Upcoming interviews</h2><a href="{% url 'interviews:list' %}">All interviews</a></div>
+    <div class="card-body">
+      {% if upcoming_interviews %}
+        <div class="detail-list">
+          {% for interview in upcoming_interviews %}
+            <div class="detail-row">
+              <div><strong>{{ interview.get_round_display }} interview</strong><br><small>{{ interview.application.job.title }}</small></div>
+              <div><span>{{ interview.scheduled_at }}</span><br><a href="{% url 'interviews:detail' interview.pk %}">Details</a></div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">No interviews are currently scheduled.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+<div class="section">
+  <div class="section-head">
+    <div>
+      <span class="section-kicker">Recommended for you</span>
+      <h2>Roles aligned with your profile</h2>
+      <p>Scores reflect evidence from your resume and profile. They are guidance, not a hiring outcome.</p>
+    </div>
+    <a class="btn btn-outline" href="{% url 'applications:recommendations' %}">See all matches</a>
+  </div>
+  <div class="grid grid-2">
+    {% if recommended_jobs %}
+      {% for item in recommended_jobs %}
+        <div class="card job-card">
+          <div class="card-header"><h3><a href="{% url 'jobs:detail' item.job.slug %}">{{ item.job.title }}</a></h3><span class="pill pill-gold">{{ item.score|percent }}%</span></div>
+          <div class="card-body">
+            <p class="muted">{{ item.job.company.name }} · {{ item.job.location|default:"Location not specified" }}</p>
+            <div class="progress"><span style="width: {{ item.score|percent }}%"></span></div>
+            <div class="tag-list" style="margin-top: 14px;">
+              {% for skill in item.matched_skills %}<span class="tag">{{ skill.skill }}</span>{% empty %}<span class="muted">No posted skills were matched from your supplied data.</span>{% endfor %}
+            </div>
+            <p class="muted" style="margin-top: 12px;">{{ item.explanation.0|default:"No explanation available." }}</p>
+          </div>
+          <div class="card-footer"><a class="btn btn-sm btn-gold" href="{% url 'applications:apply' item.job.slug %}">Apply</a></div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state">No published roles are available to recommend right now.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

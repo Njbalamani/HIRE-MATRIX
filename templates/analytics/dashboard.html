@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load hirematrix_tags %}
+{% block title %}Analytics · {{ platform_name }}{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <span class="eyebrow">Recruitment analytics</span>
+    <h1>Hiring analytics</h1>
+    <p>Trends, funnel stages, and source data drawn from applications in your scope.</p>
+  </div>
+  <a class="btn btn-gold" href="{% url 'analytics:report_create' %}">Generate report</a>
+</section>
+<div class="grid grid-4 dashboard-grid">
+  <div class="card metric-card"><span class="metric-label">Active jobs</span><strong class="metric-value">{{ metrics.active_jobs }}</strong><span class="metric-note">{{ metrics.total_jobs }} total postings</span></div>
+  <div class="card metric-card"><span class="metric-label">Applications</span><strong class="metric-value">{{ metrics.total_applications }}</strong><span class="metric-note">{{ metrics.shortlisted }} shortlisted</span></div>
+  <div class="card metric-card"><span class="metric-label">Interviews</span><strong class="metric-value">{{ metrics.interviews_scheduled }}</strong><span class="metric-note">Scheduled rounds</span></div>
+  <div class="card metric-card"><span class="metric-label">Time to hire</span><strong class="metric-value">{{ metrics.time_to_hire_days|floatformat:1 }}</strong><span class="metric-note">Days on average · {{ metrics.positions_filled }} filled</span></div>
+</div>
+<div class="grid grid-2 dashboard-main">
+  <div class="card">
+    <div class="card-header"><h3>Application trend</h3><span class="muted">Last 14 days</span></div>
+    <div class="card-body chart-box">
+      <canvas data-chart="line" data-label="Applications" data-labels='[{% for point in trend %}"{{ point.date|escapejs }}"{% if not forloop.last %},{% endif %}{% endfor %}]' data-values='[{% for point in trend %}{{ point.count }}{% if not forloop.last %},{% endif %}{% endfor %}]'></canvas>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3>Recruitment funnel</h3></div>
+    <div class="card-body chart-box">
+      <canvas data-chart="bar" data-label="Candidates" data-labels='[{% for stage in funnel %}"{{ stage.stage|escapejs }}"{% if not forloop.last %},{% endif %}{% endfor %}]' data-values='[{% for stage in funnel %}{{ stage.count }}{% if not forloop.last %},{% endif %}{% endfor %}]'></canvas>
+    </div>
+  </div>
+</div>
+<div class="grid grid-2 dashboard-main">
+  <div class="card">
+    <div class="card-header"><h3>Applications by source</h3></div>
+    <div class="card-body chart-box">
+      <canvas data-chart="bar" data-label="Applications" data-labels='[{% for item in sources %}"{{ item.source|escapejs }}"{% if not forloop.last %},{% endif %}{% endfor %}]' data-values='[{% for item in sources %}{{ item.total }}{% if not forloop.last %},{% endif %}{% endfor %}]'></canvas>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3>Pipeline breakdown</h3></div>
+    <div class="card-body">
+      {% if pipeline %}
+        <div class="detail-list">
+          {% for label, count in pipeline.items %}
+            <div class="detail-row"><span>{{ label }}</span><span>{{ count }}</span></div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">No application statuses recorded.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+<div class="section">
+  <div class="section-head"><div><h2>Recent reports</h2><p>Reports you generated, or all reports for administrators.</p></div></div>
+  <div class="card">
+    <div class="card-body table-wrap">
+      {% if reports %}
+        <table>
+          <thead><tr><th>Report</th><th>Type</th><th>Generated</th><th>Payload</th></tr></thead>
+          <tbody>
+            {% for report in reports %}
+              <tr>
+                <td><a href="{% url 'analytics:report_detail' report.pk %}">{{ report.name }}</a></td>
+                <td>{{ report.report_type }}</td>
+                <td>{{ report.created_at|short_date }}</td>
+                <td><a href="{% url 'analytics:report_json' report.pk %}">View JSON</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <div class="empty-state">No reports have been generated yet. <a href="{% url 'analytics:report_create' %}">Create a report</a>.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

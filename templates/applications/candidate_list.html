@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load hirematrix_tags %}
+{% block title %}My applications · {{ platform_name }}{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <span class="eyebrow">Candidate workspace</span>
+    <h1>My applications</h1>
+    <p>Review submission status and match explanations.</p>
+  </div>
+  <a class="btn btn-gold" href="{% url 'jobs:list' %}">Browse jobs</a>
+</section>
+<div class="card">
+  <div class="card-header"><h2>Submitted applications</h2></div>
+  <div class="card-body table-wrap">
+    {% if applications %}
+      <table>
+        <thead><tr><th>Role</th><th>Status</th><th>Updated</th><th>Review</th></tr></thead>
+        <tbody>
+          {% for application in applications %}
+            <tr>
+              <td><strong><a href="{% url 'applications:detail' application.pk %}">{{ application.job.title }}</a></strong><br><small>{{ application.job.company.name }}</small></td>
+              <td><span class="pill status-{{ application.status }}">{{ application.get_status_display }}</span></td>
+              <td>{{ application.status_updated_at|short_date }}</td>
+              <td>
+                <div class="btn-row">
+                  <a class="btn btn-sm" href="{% url 'applications:detail' application.pk %}">Details</a>
+                  {% if application.assessments.all %}<a class="btn btn-sm btn-outline" href="{% url 'applications:match_detail' application.pk %}">Match</a>{% endif %}
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="empty-state">You have not applied to any roles yet. <a href="{% url 'jobs:list' %}">Find an open role</a>.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

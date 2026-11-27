@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Page not found · {{ platform_name }}{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 640px; margin: 60px auto; text-align: center;">
+  <div class="card-body">
+    <span class="eyebrow">404</span>
+    <h1 style="font-size: 2.4rem;">Page not found</h1>
+    <p class="muted">The page you requested does not exist or is no longer available to your account.</p>
+    <div class="btn-row" style="justify-content: center;">
+      <a class="btn btn-gold" href="{% if user.is_authenticated %}{% url 'core:dashboard' %}{% else %}{% url 'core:landing' %}{% endif %}">Return home</a>
+      <a class="btn" href="{% url 'jobs:list' %}">Browse jobs</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

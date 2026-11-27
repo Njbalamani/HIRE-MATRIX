@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load hirematrix_tags %}
+{% block title %}Admin dashboard · {{ platform_name }}{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <span class="eyebrow">Administrator workspace</span>
+    <h1>Platform overview</h1>
+    <p>Accounts, jobs, applications, reports, and audit activity across HireMatrix.</p>
+  </div>
+  <div class="btn-row">
+    <a class="btn btn-outline" href="{% url 'accounts:user_management' %}">Manage users</a>
+    <a class="btn btn-gold" href="{% url 'analytics:dashboard' %}">Analytics</a>
+  </div>
+</section>
+<div class="grid grid-4 dashboard-grid">
+  <div class="card metric-card"><span class="metric-label">Users</span><strong class="metric-value">{{ users }}</strong><span class="metric-note">{{ candidates }} candidates · {{ recruiters }} recruiters</span></div>
+  <div class="card metric-card"><span class="metric-label">Companies</span><strong class="metric-value">{{ companies }}</strong><span class="metric-note">Registered organizations</span></div>
+  <div class="card metric-card"><span class="metric-label">Jobs</span><strong class="metric-value">{{ jobs }}</strong><span class="metric-note">All postings</span></div>
+  <div class="card metric-card"><span class="metric-label">Applications</span><strong class="metric-value">{{ applications }}</strong><span class="metric-note">Across all pipelines</span></div>
+</div>
+<div class="grid grid-2 dashboard-main">
+  <div class="card">
+    <div class="card-header"><h3>Application trend</h3><span class="muted">Last 30 days</span></div>
+    <div class="card-body chart-box">
+      <canvas data-chart="line" data-label="Applications" data-labels='[{% for point in application_trend %}"{{ point.date|escapejs }}"{% if not forloop.last %},{% endif %}{% endfor %}]' data-values='[{% for point in application_trend %}{{ point.count }}{% if not forloop.last %},{% endif %}{% endfor %}]'></canvas>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3>Status distribution</h3></div>
+    <div class="card-body chart-box">
+      <canvas data-chart="bar" data-label="Applications" data-labels='[{% for label, count in status_distribution.items %}"{{ label|escapejs }}"{% if not forloop.last %},{% endif %}{% endfor %}]' data-values='[{% for label, count in status_distribution.items %}{{ count }}{% if not forloop.last %},{% endif %}{% endfor %}]'></canvas>
+    </div>
+  </div>
+</div>
+<div class="grid grid-2 dashboard-main">
+  <div class="card">
+    <div class="card-header"><h2>Platform records</h2></div>
+    <div class="card-body">
+      <div class="detail-list">
+        <div class="detail-row"><span>Reports</span><span>{{ reports }}</span></div>
+        <div class="detail-row"><span>Audit events</span><span>{{ audit_events }}</span></div>
+        <div class="detail-row"><span>Administrator</span><span>{{ user.display_name }}</span></div>
+      </div>
+      <div class="tag-list" style="margin-top: 16px;">
+        {% for label, count in status_distribution.items %}<span class="tag">{{ label }} · {{ count }}</span>{% empty %}<span class="muted">No application statuses recorded.</span>{% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h2>Recent audit activity</h2></div>
+    <div class="card-body">
+      {% if recent_audit %}
+        <div class="detail-list">
+          {% for event in recent_audit %}
+            <div class="detail-row"><div><strong>{{ event.action }}</strong><br><small>{{ event.actor.display_name|default:"system" }}</small></div><small>{{ event.created_at|short_date }}</small></div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">No audit events recorded yet.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

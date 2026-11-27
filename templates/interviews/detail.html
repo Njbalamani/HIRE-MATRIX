@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% load hirematrix_tags %}
+{% block title %}{{ interview.get_round_display }} interview · {{ platform_name }}{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <span class="eyebrow">Interview detail</span>
+    <h1>{{ interview.get_round_display }} interview</h1>
+    <p>{{ interview.application.job.title }} · {{ interview.application.candidate.display_name }}</p>
+  </div>
+  <span class="pill status-{{ interview.status }}">{{ interview.get_status_display }}</span>
+</section>
+<div class="grid grid-2 dashboard-main">
+  <div class="card">
+    <div class="card-header"><h2>Schedule</h2></div>
+    <div class="card-body">
+      <div class="detail-list">
+        <div class="detail-row"><span>Starts</span><span>{{ interview.scheduled_at }}</span></div>
+        <div class="detail-row"><span>Ends</span><span>{{ interview.end_time }}</span></div>
+        <div class="detail-row"><span>Duration</span><span>{{ interview.duration_minutes }} minutes</span></div>
+        <div class="detail-row"><span>Interviewer</span><span>{{ interview.interviewer.display_name|default:"Not assigned" }}</span></div>
+        <div class="detail-row"><span>Location</span><span>{{ interview.location|default:"Not set" }}</span></div>
+        <div class="detail-row"><span>Meeting link</span><span>{% if interview.meeting_link %}<a href="{{ interview.meeting_link }}">Join</a>{% else %}Not set{% endif %}</span></div>
+      </div>
+      {% if show_feedback and interview.notes %}<h3 style="margin-top: 20px;">Notes</h3><p class="muted">{{ interview.notes|linebreaksbr }}</p>{% endif %}
+      <div class="btn-row" style="margin-top: 20px;">
+        <a class="btn btn-outline" href="{% url 'interviews:ics' interview.pk %}">Add to calendar</a>
+        <a class="btn" href="{% url 'applications:detail' interview.application.pk %}">Application</a>
+        {% if user.is_superuser or user.role == user.ROLE_RECRUITER or user.role == user.ROLE_ADMIN %}<a class="btn btn-gold" href="{% url 'interviews:feedback' interview.pk %}">Submit feedback</a>{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h2>Update status</h2></div>
+    <div class="card-body">
+      {% if user.is_superuser or user.role == user.ROLE_RECRUITER or user.role == user.ROLE_ADMIN %}
+        <div class="btn-row">
+          <form method="post" action="{% url 'interviews:status' interview.pk %}" class="inline-form">{% csrf_token %}<input type="hidden" name="status" value="scheduled"><button class="btn btn-sm" type="submit">Scheduled</button></form>
+          <form method="post" action="{% url 'interviews:status' interview.pk %}" class="inline-form">{% csrf_token %}<input type="hidden" name="status" value="completed"><button class="btn btn-sm btn-outline" type="submit">Completed</button></form>
+          <form method="post" action="{% url 'interviews:status' interview.pk %}" class="inline-form">{% csrf_token %}<input type="hidden" name="status" value="rescheduled"><button class="btn btn-sm btn-outline" type="submit">Rescheduled</button></form>
+          <form method="post" action="{% url 'interviews:status' interview.pk %}" class="inline-form">{% csrf_token %}<input type="hidden" name="status" value="cancelled"><button class="btn btn-sm btn-danger" type="submit">Cancelled</button></form>
+        </div>
+      {% else %}
+        <p class="muted">Only authorized reviewers can change the interview status.</p>
+      {% endif %}
+      {% if show_feedback %}
+        <h3 style="margin-top: 24px;">Feedback</h3>
+        {% if feedback %}
+          <div class="detail-list">
+            {% for item in feedback %}
+              <div class="detail-row">
+                <div><strong>{{ item.interviewer.display_name|default:"Unknown interviewer" }}</strong><br><small>{{ item.get_recommendation_display }} · Rating {{ item.rating }}/5</small></div>
+                <small>{{ item.submitted_at|short_date }}</small>
+              </div>
+              {% if item.strengths %}<p class="muted"><strong>Strengths:</strong> {{ item.strengths }}</p>{% endif %}
+              {% if item.concerns %}<p class="muted"><strong>Concerns:</strong> {{ item.concerns }}</p>{% endif %}
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="empty-state">No feedback has been submitted for this interview.</div>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

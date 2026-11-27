@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load hirematrix_tags %}
+{% block title %}Interviews · {{ platform_name }}{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <span class="eyebrow">Interview coordination</span>
+    <h1>Interviews</h1>
+    <p>Scheduled rounds, participants, and feedback.</p>
+  </div>
+  {% if user.is_superuser or user.role == user.ROLE_RECRUITER or user.role == user.ROLE_ADMIN %}
+    <a class="btn btn-gold" href="{% url 'interviews:schedule' %}">Schedule interview</a>
+  {% endif %}
+</section>
+<div class="card">
+  <div class="card-header"><h2>Schedule</h2></div>
+  <div class="card-body table-wrap">
+    {% if interviews %}
+      <table>
+        <thead><tr><th>Round</th><th>Candidate</th><th>Role</th><th>When</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for interview in interviews %}
+            <tr>
+              <td><a href="{% url 'interviews:detail' interview.pk %}">{{ interview.get_round_display }}</a></td>
+              <td>{{ interview.application.candidate.display_name }}</td>
+              <td>{{ interview.application.job.title }}</td>
+              <td>{{ interview.scheduled_at }}</td>
+              <td><span class="pill status-{{ interview.status }}">{{ interview.get_status_display }}</span></td>
+              <td>
+                <div class="btn-row">
+                  <a class="btn btn-sm" href="{% url 'interviews:detail' interview.pk %}">Details</a>
+                  {% if user.is_superuser or user.role == user.ROLE_RECRUITER or user.role == user.ROLE_ADMIN %}<a class="btn btn-sm btn-outline" href="{% url 'interviews:feedback' interview.pk %}">Feedback</a>{% endif %}
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="empty-state">No interviews are scheduled. <a href="{% url 'jobs:list' %}">Browse roles</a> or <a href="{% url 'applications:recruiter_list' %}">review applications</a>.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

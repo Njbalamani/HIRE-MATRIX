@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load hirematrix_tags %}
+{% block title %}Interview feedback · {{ platform_name }}{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <span class="eyebrow">Interview coordination</span>
+    <h1>Submit feedback</h1>
+    <p>{{ interview.get_round_display }} interview · {{ interview.application.candidate.display_name }} · {{ interview.application.job.title }}</p>
+  </div>
+  <a class="btn btn-outline" href="{% url 'interviews:detail' interview.pk %}">Back to interview</a>
+</section>
+<div class="grid grid-2 dashboard-main">
+  <div class="card">
+    <div class="card-header"><h2>Feedback form</h2></div>
+    <div class="card-body">
+      {% if form.non_field_errors %}
+        <ul class="errorlist">{% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul>
+      {% endif %}
+      <form method="post" action="{% url 'interviews:feedback' interview.pk %}" class="form-grid">
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="{% if field.name == 'strengths' or field.name == 'concerns' %}full{% endif %}">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+            {% if field.errors %}<ul class="errorlist">{% for error in field.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+          </div>
+        {% endfor %}
+        <div class="full"><button class="btn btn-gold" type="submit">Save feedback</button></div>
+      </form>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h2>Guidance</h2></div>
+    <div class="card-body">
+      <div class="explanation-list">
+        <p class="muted">Ratings and scores are structured signals for discussion, not automated decisions.</p>
+        <p class="muted">Record specific strengths and concerns so the hiring team can review evidence.</p>
+        <p class="muted">Submitting again replaces your previous feedback for this interview.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

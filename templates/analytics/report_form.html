@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load hirematrix_tags %}
+{% block title %}Generate report · {{ platform_name }}{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <span class="eyebrow">Analytics</span>
+    <h1>Generate a report</h1>
+    <p>Create a scoped snapshot of recruitment data using real records.</p>
+  </div>
+  <a class="btn btn-outline" href="{% url 'analytics:dashboard' %}">Back to analytics</a>
+</section>
+<div class="grid grid-2 dashboard-main">
+  <div class="card">
+    <div class="card-header"><h2>Report options</h2></div>
+    <div class="card-body">
+      <form method="post" action="{% url 'analytics:report_create' %}" class="form-grid">
+        {% csrf_token %}
+        <div class="full">
+          <label for="report_type">Report type</label>
+          <select name="report_type" id="report_type">
+            <option value="overview">Overview</option>
+            <option value="pipeline">Pipeline</option>
+            <option value="job_performance">Job performance</option>
+            <option value="trends">Trends and sources</option>
+            <option value="time_to_hire">Time to hire</option>
+          </select>
+        </div>
+        {% if user.is_superuser or user.role == user.ROLE_ADMIN %}
+          <div class="full">
+            <label for="company_id">Company ID (optional)</label>
+            <input type="number" name="company_id" id="company_id" min="1" placeholder="All companies">
+            <span class="helptext">Leave empty to include every company.</span>
+          </div>
+        {% endif %}
+        <div class="full"><button class="btn btn-gold" type="submit">Generate report</button></div>
+      </form>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h2>Available reports</h2></div>
+    <div class="card-body">
+      <div class="detail-list">
+        <div class="detail-row"><span>Overview</span><span>Metrics, funnel, and sources</span></div>
+        <div class="detail-row"><span>Pipeline</span><span>Status counts and funnel stages</span></div>
+        <div class="detail-row"><span>Job performance</span><span>Per-posting applications and shortlist rate</span></div>
+        <div class="detail-row"><span>Trends and sources</span><span>Daily application counts and sources</span></div>
+        <div class="detail-row"><span>Time to hire</span><span>Average days from publication to hire</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+SAMPLE JOB DESCRIPTION - FICTIONAL DATA ONLY
+
+Title: Backend Engineer
+Company: Example Company (fictional)
+Location: Remote
+Employment type: Full-time
+Work mode: Remote
+Seniority: Mid-level
+Experience: 3+ years
+
+DESCRIPTION
+Example Company is seeking a backend engineer to build and maintain Python web services and APIs. The role focuses on reliable data access, clear documentation, and collaborative code review.
+
+RESPONSIBILITIES
+- Develop REST APIs with Python, Django, and Django REST Framework.
+- Design and tune PostgreSQL schemas and SQL queries.
+- Implement Redis caching and Celery background jobs.
+- Write unit testing suites and support CI/CD delivery with Docker and Linux.
+
+REQUIREMENTS
+- Required: Python
+- Required: Django
+- Required: Django REST Framework
+- Required: PostgreSQL
+- Required: SQL
+- Preferred: Redis
+- Preferred: Celery
+- Preferred: Docker
+- Bonus: Kubernetes
+- Bonus: AWS
+
+A bachelor degree in a relevant field is expected. AWS certification is a bonus.

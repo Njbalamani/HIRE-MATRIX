@@ -1,0 +1,86 @@
+{% load static hirematrix_tags %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="HireMatrix - intelligent recruitment with human decisions.">
+  <title>{% block title %}{{ platform_name }}{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <header class="site-header">
+    <nav class="nav-shell glass">
+      <a class="brand" href="{% url 'core:landing' %}">
+        <span class="brand-mark">HM</span>
+        <span class="brand-text">Hire<span>Matrix</span></span>
+      </a>
+
+      <button class="nav-toggle" type="button" data-nav-toggle aria-label="Toggle navigation">☰</button>
+
+      <div class="nav-links" data-nav-links>
+        {% if user.is_authenticated %}
+          <a href="{% url 'core:dashboard' %}">Dashboard</a>
+          <a href="{% url 'jobs:list' %}">Jobs</a>
+          {% if user.role == user.ROLE_CANDIDATE %}
+            <a href="{% url 'resumes:list' %}">Resumes</a>
+            <a href="{% url 'applications:candidate_list' %}">Applications</a>
+            <a href="{% url 'applications:recommendations' %}">Matches</a>
+          {% elif user.role == user.ROLE_RECRUITER or user.is_superuser or user.role == user.ROLE_ADMIN %}
+            <a href="{% url 'applications:recruiter_list' %}">Pipeline</a>
+            <a href="{% url 'interviews:list' %}">Interviews</a>
+            <a href="{% url 'analytics:dashboard' %}">Analytics</a>
+          {% endif %}
+        {% else %}
+          <a href="{% url 'jobs:list' %}">Browse jobs</a>
+          <a href="{% url 'accounts:login' %}">Sign in</a>
+          <a class="btn btn-gold btn-sm" href="{% url 'accounts:register' %}">Create account</a>
+        {% endif %}
+      </div>
+
+      {% if user.is_authenticated %}
+        <div class="nav-actions">
+          <a class="icon-link" href="{% url 'core:notifications' %}" aria-label="Notifications">
+            <span class="bell">◔</span>
+            {% if unread_notifications %}<span class="badge-count">{{ unread_notifications }}</span>{% endif %}
+          </a>
+          <a class="avatar" href="{% url 'accounts:profile' %}">{{ user.display_name|initials }}</a>
+          <form method="post" action="{% url 'accounts:logout' %}" class="inline-form">
+            {% csrf_token %}
+            <button class="link-button" type="submit">Sign out</button>
+          </form>
+        </div>
+      {% endif %}
+    </nav>
+  </header>
+
+  {% if messages %}
+    <div class="message-stack">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <main class="page-shell">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>© 2026 HireMatrix</span>
+      <span>{{ platform_tagline }}</span>
+      <a href="{% url 'core:privacy' %}">Privacy & data controls</a>
+    </div>
+  </footer>
+
+  <script src="{% static 'js/main.js' %}" defer></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

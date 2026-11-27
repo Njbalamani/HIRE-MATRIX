@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% load hirematrix_tags %}
+{% block title %}Jobs · {{ platform_name }}{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <span class="eyebrow">Open roles</span>
+    <h1>Job postings</h1>
+    <p>Search published roles, or manage your own postings.</p>
+  </div>
+  {% if user.is_authenticated and user.role == user.ROLE_RECRUITER or user.is_superuser or user.role == user.ROLE_ADMIN %}
+    <a class="btn btn-gold" href="{% url 'jobs:create' %}">Create posting</a>
+  {% endif %}
+</section>
+<div class="card">
+  <div class="card-header"><h2>Search roles</h2></div>
+  <div class="card-body">
+    {% if form.non_field_errors %}
+      <ul class="errorlist">{% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul>
+    {% endif %}
+    <form method="get" action="{% url 'jobs:list' %}" class="form-grid">
+      {% for field in form %}
+        <div>
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<ul class="errorlist">{% for error in field.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+      {% endfor %}
+      <div class="full btn-row"><button class="btn btn-gold" type="submit">Search</button><a class="btn" href="{% url 'jobs:list' %}">Clear filters</a></div>
+    </form>
+  </div>
+</div>
+<div class="section">
+  <div class="section-head"><div><h2>Available postings</h2></div></div>
+  {% if jobs %}
+    <div class="grid grid-2">
+      {% for job in jobs %}
+        <div class="card job-card">
+          <div class="card-header">
+            <h3><a href="{% url 'jobs:detail' job.slug %}">{{ job.title }}</a></h3>
+            <span class="pill status-{{ job.status }}">{{ job.get_status_display }}</span>
+          </div>
+          <div class="card-body">
+            <p class="muted">{{ job.company.name }} · {{ job.location|default:"Location not specified" }}</p>
+            <div class="tag-list">
+              <span class="tag">{{ job.get_employment_type_display }}</span>
+              <span class="tag">{{ job.get_work_mode_display }}</span>
+              {% if job.seniority %}<span class="tag">{{ job.seniority }}</span>{% endif %}
+            </div>
+            <p style="margin-top: 14px;">{{ job.description|truncatechars:220 }}</p>
+            <div class="tag-list">
+              {% for requirement in job.requirements.all %}<span class="tag">{{ requirement.skill.name }}</span>{% empty %}<span class="muted">No specific skills posted.</span>{% endfor %}
+            </div>
+          </div>
+          <div class="card-footer"><a class="btn btn-sm btn-outline" href="{% url 'jobs:detail' job.slug %}">View role</a></div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">No job postings match the current filters.</div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+SAMPLE RESUME - FICTIONAL DATA ONLY
+
+Candidate: Sample Applicant A
+Location: Example City
+Email: applicant.a@example.invalid
+Headline: Backend Engineer
+
+SUMMARY
+Backend engineer with 5 years of experience building Python web services, REST APIs, and data-backed applications.
+
+SKILLS
+Python, Django, Django REST Framework, Flask, PostgreSQL, SQL, Redis, Celery, Docker, Git, Linux, REST APIs, unit testing, CI/CD, machine learning
+
+EXPERIENCE
+Backend Engineer, Example Systems (fictional)
+2021 - Present
+- Built REST APIs with Python, Django, and Django REST Framework.
+- Designed PostgreSQL schemas and optimized SQL queries for reporting.
+- Added Redis caching and Celery background jobs for notification delivery.
+- Wrote unit testing suites and ran CI/CD pipelines with Docker.
+
+Software Developer, Sample Labs (fictional)
+2019 - 2021
+- Maintained Flask services and integrated PostgreSQL storage.
+- Reviewed Git pull requests and documented Linux deployment steps.
+
+EDUCATION
+B.Tech, Computer Science, Example University (fictional), 2019
+
+CERTIFICATIONS
+Certified Kubernetes Application Developer (sample credential)

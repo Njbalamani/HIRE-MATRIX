@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load hirematrix_tags %}
+{% block title %}HireMatrix · Intelligent recruitment, human decisions{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <span class="eyebrow">Explainable hiring workspace</span>
+    <h1>Better signal.<br><span>Better decisions.</span></h1>
+    <p>HireMatrix brings job postings, resumes, applications, interviews, and analytics into one role-based workspace. Match assessments explain the evidence behind every score, while people keep the decision.</p>
+    <div class="hero-actions">
+      <a class="btn btn-gold" href="{% url 'accounts:register' %}">Create account</a>
+      <a class="btn btn-outline" href="{% url 'jobs:list' %}">Browse roles</a>
+      <a class="btn" href="{% url 'accounts:login' %}">Sign in</a>
+    </div>
+    <div class="notice" style="margin-top: 28px;">Matching does not use protected attributes and does not shortlist, reject, or hire automatically.</div>
+  </div>
+  <div class="hero-visual">
+    <div class="float-card pipeline-card">
+      <span class="section-kicker">Structured pipeline</span>
+      <p class="muted" style="margin: 8px 0 0;">Track each application from submission through shortlist, interview, offer, and hire.</p>
+    </div>
+    <div class="float-card score-card">
+      <span class="section-kicker">Explainable alignment</span>
+      <p class="muted" style="margin: 8px 0 0;">Skills, experience, education, certifications, and textual relevance are shown with their evidence.</p>
+    </div>
+    <div class="float-card">
+      <span class="section-kicker">Candidate control</span>
+      <p class="muted" style="margin: 8px 0 0;">Candidates can correct extracted resume data and request deletion of their information.</p>
+    </div>
+  </div>
+</section>
+<section class="section">
+  <div class="section-head">
+    <div>
+      <span class="section-kicker">Built for the whole hiring team</span>
+      <h2>One workspace, clear responsibilities</h2>
+      <p>Every role sees the information needed to do its job, with access controls around resumes, applications, and reports.</p>
+    </div>
+  </div>
+  <div class="grid grid-3">
+    <div class="card feature-card">
+      <div class="icon-tile">01</div>
+      <h3>Candidate workspace</h3>
+      <p class="muted">Upload resumes, review extracted skills, apply to roles, and see why each match score looks the way it does.</p>
+    </div>
+    <div class="card feature-card">
+      <div class="icon-tile">02</div>
+      <h3>Recruiter workspace</h3>
+      <p class="muted">Publish roles with weighted requirements, manage the pipeline, schedule interviews, and record structured feedback.</p>
+    </div>
+    <div class="card feature-card">
+      <div class="icon-tile">03</div>
+      <h3>Administrator workspace</h3>
+      <p class="muted">Manage roles, review audit activity, and generate scoped reports across the recruitment process.</p>
+    </div>
+  </div>
+</section>
+<section class="section">
+  <div class="section-head">
+    <div>
+      <span class="section-kicker">Principles</span>
+      <h2>Transparency by design</h2>
+    </div>
+  </div>
+  <div class="grid grid-3">
+    <div class="card mini-card"><h3>Human decisions</h3><p class="muted">Scores inform discussion; they never make an employment decision.</p></div>
+    <div class="card mini-card"><h3>Explainable evidence</h3><p class="muted">Every assessment records matched and missing skills plus weighted contribution notes.</p></div>
+    <div class="card mini-card"><h3>Guarded data</h3><p class="muted">Resume downloads and reports respect role and ownership boundaries.</p></div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,33 @@
+SAMPLE JOB DESCRIPTION - FICTIONAL DATA ONLY
+
+Title: Frontend Engineer
+Company: Example Company (fictional)
+Location: Example City
+Employment type: Full-time
+Work mode: On-site
+Seniority: Junior to mid-level
+Experience: 2+ years
+
+DESCRIPTION
+Example Company is seeking a frontend engineer to build accessible, responsive interfaces for a candidate portal.
+
+RESPONSIBILITIES
+- Develop React components with TypeScript.
+- Implement responsive HTML and CSS layouts from Figma designs.
+- Integrate REST APIs and write unit testing coverage.
+- Support CI/CD builds and Docker-based local environments.
+
+REQUIREMENTS
+- Required: JavaScript
+- Required: TypeScript
+- Required: React
+- Required: HTML
+- Required: CSS
+- Preferred: Node.js
+- Preferred: Git
+- Preferred: REST APIs
+- Bonus: UI design
+- Bonus: UX design
+- Bonus: Figma
+
+A bachelor degree in a relevant field is expected.

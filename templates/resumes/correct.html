@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load hirematrix_tags %}
+{% block title %}Correct extraction · {{ platform_name }}{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <span class="eyebrow">Resume review</span>
+    <h1>Correct extracted details</h1>
+    <p>Adjust parsed information so future match assessments use accurate evidence.</p>
+  </div>
+  <a class="btn btn-outline" href="{% url 'resumes:detail' resume.pk %}">Back to resume</a>
+</section>
+<div class="grid grid-2 dashboard-main">
+  <div class="card">
+    <div class="card-header"><h2>Correction form</h2></div>
+    <div class="card-body">
+      {% if form.non_field_errors %}
+        <ul class="errorlist">{% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul>
+      {% endif %}
+      <form method="post" action="{% url 'resumes:correct' resume.pk %}" class="form-grid">
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="full">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+            {% if field.errors %}<ul class="errorlist">{% for error in field.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+          </div>
+        {% endfor %}
+        <div class="full btn-row"><button class="btn btn-gold" type="submit">Save corrections</button><a class="btn" href="{% url 'resumes:detail' resume.pk %}">Cancel</a></div>
+      </form>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h2>Entry format</h2></div>
+    <div class="card-body">
+      <div class="explanation-list">
+        <p class="muted">Use one entry per line for education, experience, and certifications.</p>
+        <p class="muted">Separate skills with commas.</p>
+        <p class="muted">Corrections are recorded in the audit log and update candidate skills.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

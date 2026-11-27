@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load hirematrix_tags %}
+{% block title %}Delete resume · {{ platform_name }}{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <span class="eyebrow">Confirm action</span>
+    <h1>Delete resume</h1>
+    <p>Remove this resume and its parsed extraction from your profile.</p>
+  </div>
+</section>
+<div class="card" style="max-width: 720px;">
+  <div class="card-header"><h2>{{ resume.title }}</h2></div>
+  <div class="card-body">
+    <p class="muted">{{ resume.original_name }} · Uploaded {{ resume.created_at|short_date }}</p>
+    <div class="notice">Applications that reference this resume will keep their history, but the resume link will be removed.</div>
+    <form method="post" action="{% url 'resumes:delete' resume.pk %}" class="btn-row">
+      {% csrf_token %}
+      <button class="btn btn-danger" type="submit">Delete resume</button>
+      <a class="btn" href="{% url 'resumes:list' %}">Keep resume</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

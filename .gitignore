@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+db.sqlite3
+db.sqlite3-journal
+.env
+private_media/
+staticfiles/
+*.log
+.coverage
+htmlcov/
+.pytest_cache/
+.DS_Store
+Thumbs.db

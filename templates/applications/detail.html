@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% load hirematrix_tags %}
+{% block title %}Application detail · {{ platform_name }}{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <span class="eyebrow">Application</span>
+    <h1>{{ application.job.title }}</h1>
+    <p>{{ application.candidate.display_name }} · Applied {{ application.created_at|short_date }}</p>
+  </div>
+  <span class="pill status-{{ application.status }}">{{ application.get_status_display }}</span>
+</section>
+<div class="grid grid-2 dashboard-main">
+  <div class="card">
+    <div class="card-header"><h2>Submission</h2></div>
+    <div class="card-body">
+      <div class="detail-list">
+        <div class="detail-row"><span>Company</span><span>{{ application.job.company.name }}</span></div>
+        <div class="detail-row"><span>Status updated</span><span>{{ application.status_updated_at }}</span></div>
+        <div class="detail-row"><span>Source</span><span>{{ application.source }}</span></div>
+        <div class="detail-row"><span>Resume</span><span>{% if application.resume %}<a href="{% url 'resumes:detail' application.resume.pk %}">{{ application.resume.title }}</a>{% else %}Not attached{% endif %}</span></div>
+      </div>
+      {% if application.cover_letter %}<h3 style="margin-top: 20px;">Cover letter</h3><p class="muted">{{ application.cover_letter|linebreaksbr }}</p>{% endif %}
+      {% if match %}
+        <div class="btn-row" style="margin-top: 20px;"><a class="btn btn-gold" href="{% url 'applications:match_detail' application.pk %}">View match explanation</a></div>
+      {% else %}
+        <div class="empty-state" style="margin-top: 20px;">No match assessment is available for this application.</div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h2>{% if status_form %}Pipeline controls{% else %}Progress{% endif %}</h2></div>
+    <div class="card-body">
+      {% if status_form %}
+        {% if status_form.non_field_errors %}
+          <ul class="errorlist">{% for error in status_form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul>
+        {% endif %}
+        <form method="post" action="{% url 'applications:status' application.pk %}" class="form-grid">
+          {% csrf_token %}
+          {% for field in status_form %}
+            <div class="full">
+              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+              {% if field.errors %}<ul class="errorlist">{% for error in field.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+            </div>
+          {% endfor %}
+          <div class="full"><button class="btn btn-gold" type="submit">Update status</button></div>
+        </form>
+        {% if application.recruiter_notes %}<div class="notice" style="margin-top: 18px;"><strong>Recruiter notes:</strong> {{ application.recruiter_notes }}</div>{% endif %}
+      {% else %}
+        <div class="detail-list">
+          <div class="detail-row"><span>Current status</span><span>{{ application.get_status_display }}</span></div>
+          <div class="detail-row"><span>Match score</span><span>{% if match %}{{ match.score|percent }}%{% else %}Not available{% endif %}</span></div>
+        </div>
+        <p class="muted" style="margin-top: 18px;">Status changes and recruiter notes are visible only to authorized reviewers.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+<div class="card" style="margin-top: 18px;">
+  <div class="card-header"><h2>Interviews</h2><a href="{% url 'interviews:list' %}">All interviews</a></div>
+  <div class="card-body">
+    {% if application.interviews.all %}
+      <div class="detail-list">
+        {% for interview in application.interviews.all %}
+          <div class="detail-row"><div><strong>{{ interview.get_round_display }} interview</strong><br><small>{{ interview.get_status_display }}</small></div><div><span>{{ interview.scheduled_at }}</span><br><a href="{% url 'interviews:detail' interview.pk %}">Details</a></div></div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">No interviews have been scheduled for this application.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

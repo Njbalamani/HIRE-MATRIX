@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load hirematrix_tags %}
+{% block title %}My resumes · {{ platform_name }}{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <span class="eyebrow">Candidate workspace</span>
+    <h1>My resumes</h1>
+    <p>Manage the documents and skills used for job matching.</p>
+  </div>
+  <div class="btn-row">
+    <a class="btn btn-outline" href="{% url 'resumes:skill_add' %}">Add skill</a>
+    <a class="btn btn-gold" href="{% url 'resumes:upload' %}">Upload resume</a>
+  </div>
+</section>
+<div class="grid grid-2 dashboard-main">
+  <div class="card">
+    <div class="card-header"><h2>Uploaded resumes</h2></div>
+    <div class="card-body">
+      {% if resumes %}
+        <div class="detail-list">
+          {% for resume in resumes %}
+            <div class="detail-row">
+              <div>
+                <strong><a href="{% url 'resumes:detail' resume.pk %}">{{ resume.title }}</a></strong>
+                {% if resume.is_primary %}<span class="pill pill-gold">Primary</span>{% endif %}
+                <p class="muted" style="margin: 4px 0 0;">{{ resume.original_name }} · {{ resume.created_at|short_date }}</p>
+                <span class="pill status-{{ resume.status }}">{{ resume.get_status_display }}</span>
+              </div>
+              <div class="btn-row">
+                <a class="btn btn-sm" href="{% url 'resumes:detail' resume.pk %}">Review</a>
+                <a class="btn btn-sm btn-danger" href="{% url 'resumes:delete' resume.pk %}">Delete</a>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">No resumes uploaded yet. <a href="{% url 'resumes:upload' %}">Upload your first resume</a>.</div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h2>Skills on profile</h2></div>
+    <div class="card-body table-wrap">
+      {% if skills %}
+        <table>
+          <thead><tr><th>Skill</th><th>Source</th><th>Experience</th><th></th></tr></thead>
+          <tbody>
+            {% for record in skills %}
+              <tr>
+                <td><strong>{{ record.skill.name }}</strong><br><small>{{ record.proficiency|default:"Proficiency not set" }}</small></td>
+                <td><span class="pill">{{ record.get_source_display }}</span></td>
+                <td>{{ record.years_experience }} years</td>
+                <td>
+                  <form method="post" action="{% url 'resumes:skill_delete' record.pk %}" class="inline-form">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-danger" type="submit">Remove</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <div class="empty-state">No skills recorded. <a href="{% url 'resumes:skill_add' %}">Add a skill manually</a> or upload a resume.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

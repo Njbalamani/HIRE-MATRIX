@@ -1,0 +1,30 @@
+SAMPLE RESUME - FICTIONAL DATA ONLY
+
+Candidate: Sample Applicant C
+Location: Example City
+Email: applicant.c@example.invalid
+Headline: Frontend Engineer
+
+SUMMARY
+Frontend engineer with 3 years of experience building accessible web interfaces with JavaScript, TypeScript, and React.
+
+SKILLS
+JavaScript, TypeScript, React, HTML, CSS, Node.js, Git, REST APIs, Figma, UI design, UX design, unit testing, CI/CD, Docker
+
+EXPERIENCE
+Frontend Engineer, Example Web Studio (fictional)
+2023 - Present
+- Built React interfaces with TypeScript and reusable component libraries.
+- Integrated REST APIs and improved page performance.
+- Collaborated on Figma designs and wrote unit testing coverage for shared components.
+
+Web Developer, Sample Digital (fictional)
+2021 - 2023
+- Developed responsive HTML and CSS layouts.
+- Used Node.js tooling and Git workflows for team delivery.
+
+EDUCATION
+B.E, Information Technology, Example University (fictional), 2021
+
+CERTIFICATIONS
+Sample responsive web design certificate

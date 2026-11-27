@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Access denied · {{ platform_name }}{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 640px; margin: 60px auto; text-align: center;">
+  <div class="card-body">
+    <span class="eyebrow">403</span>
+    <h1 style="font-size: 2.4rem;">Access denied</h1>
+    <p class="muted">Your current role does not allow access to this area.</p>
+    <div class="btn-row" style="justify-content: center;">
+      <a class="btn btn-gold" href="{% url 'core:dashboard' %}">Go to dashboard</a>
+      {% if user.is_authenticated %}<a class="btn" href="{% url 'core:notifications' %}">Notifications</a>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load static hirematrix_tags %}
+{% block title %}Match explanation · {{ application.job.title }} · {{ platform_name }}{% endblock %}
+{% block extra_scripts %}
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="{% static 'js/match-gauge.js' %}" defer></script>
+{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <span class="eyebrow">Explainable assessment</span>
+    <h1>Match for {{ application.job.title }}</h1>
+    <p>{{ application.candidate.display_name }} · Assessment version {{ assessment.model_version }}</p>
+  </div>
+  <a class="btn btn-outline" href="{% url 'applications:detail' application.pk %}">Back to application</a>
+</section>
+<div class="grid grid-2 dashboard-main">
+  <div class="card">
+    <div class="card-header"><h2>Alignment signal</h2></div>
+    <div class="card-body">
+      <div data-match-gauge data-score="{{ assessment.score|percent }}"></div>
+      <div class="notice" style="margin-top: 18px;">This gauge visualizes evidence coverage only. A human makes every hiring decision.</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h2>Score components</h2></div>
+    <div class="card-body">
+      <div class="detail-list">
+        <div class="detail-row"><span>Skills</span><span>{{ assessment.skill_score|percent }}%</span></div>
+        <div class="progress"><span style="width: {{ assessment.skill_score|percent }}%"></span></div>
+        <div class="detail-row"><span>Experience</span><span>{{ assessment.experience_score|percent }}%</span></div>
+        <div class="progress"><span style="width: {{ assessment.experience_score|percent }}%"></span></div>
+        <div class="detail-row"><span>Education</span><span>{{ assessment.education_score|percent }}%</span></div>
+        <div class="progress"><span style="width: {{ assessment.education_score|percent }}%"></span></div>
+        <div class="detail-row"><span>Certifications</span><span>{{ assessment.certification_score|percent }}%</span></div>
+        <div class="progress"><span style="width: {{ assessment.certification_score|percent }}%"></span></div>
+        <div class="detail-row"><span>Textual relevance</span><span>{{ assessment.similarity_score|percent }}%</span></div>
+        <div class="progress"><span style="width: {{ assessment.similarity_score|percent }}%"></span></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="grid grid-2 dashboard-main">
+  <div class="card">
+    <div class="card-header"><h2>Evidenced skills</h2></div>
+    <div class="card-body">
+      <div class="tag-list">
+        {% for item in assessment.matched_skills %}<span class="tag">{{ item.skill }} · {{ item.importance }}</span>{% empty %}<span class="muted">No posted skills were matched from the supplied data.</span>{% endfor %}
+      </div>
+      <h3 style="margin-top: 22px;">Skills to discuss</h3>
+      <div class="tag-list">
+        {% for item in assessment.missing_skills %}<span class="tag missing">{{ item.skill }} · {{ item.importance }}</span>{% empty %}<span class="muted">No missing posted skills were detected.</span>{% endfor %}
+      </div>
+      <h3 style="margin-top: 22px;">Relevant experience</h3>
+      {% if assessment.relevant_experience %}
+        <div class="detail-list">
+          {% for item in assessment.relevant_experience %}
+            <div class="detail-row"><span>{{ item.role|default:"Experience entry" }}</span><span>{{ item.matched_skills|join:", " }}</span></div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">No relevant experience entries were detected from the supplied data.</div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h2>Explanation</h2></div>
+    <div class="card-body">
+      <ul class="explanation-list">{% for line in assessment.explanation %}<li>{{ line }}</li>{% empty %}<li>No explanation was recorded for this assessment.</li>{% endfor %}</ul>
+      <h3 style="margin-top: 22px;">Protected attributes ignored</h3>
+      <div class="tag-list">{% for attribute in assessment.protected_attributes_ignored %}<span class="tag">{{ attribute }}</span>{% empty %}<span class="muted">No protected attribute list was recorded.</span>{% endfor %}</div>
+      <p class="muted" style="margin-top: 18px;">Generated {{ assessment.created_at }} by {{ assessment.model_version }}.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
