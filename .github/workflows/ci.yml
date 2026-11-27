@@ -7,6 +7,9 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Hire-Matrix
     env:
       DJANGO_SETTINGS_MODULE: hirematrix.settings
       DJANGO_SECRET_KEY: ci-only-secret-key-with-sufficient-length-and-entropy-0123456789
@@ -20,7 +23,7 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: requirements.txt
+          cache-dependency-path: Hire-Matrix/requirements.txt
       - run: python -m pip install --upgrade pip
       - run: python -m pip install -r requirements.txt
       - run: python manage.py check
